@@ -1,0 +1,9 @@
+id: general
+name: General
+detect: []
+gates:
+  - "# no gates detected — fill these in, they are what 'done' means"
+source_globs: ["**/*"]
+test_globs: ["**/*test*"]
+name_style: either
+traps: []

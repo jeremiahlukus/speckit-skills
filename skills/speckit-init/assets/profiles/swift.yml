@@ -1,0 +1,12 @@
+id: swift
+name: Swift
+detect: ["Package.swift", "*.xcodeproj", "*.xcworkspace"]
+gates:
+  - "swift format lint --recursive Sources Tests"
+  - "swift build"
+  - "swift test"
+source_globs: ["Sources/**/*.swift"]
+test_globs: ["Tests/**/*.swift"]
+# XCTest: func testThing(). swift-testing: @Test("name") is quoted, so allow both.
+name_style: either
+traps: []

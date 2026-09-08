@@ -1,0 +1,13 @@
+id: python
+name: Python
+detect: ["pyproject.toml", "setup.py", "requirements.txt"]
+gates:
+  - "ruff format --check ."
+  - "ruff check ."
+  - "mypy ."
+  - "pytest"
+source_globs: ["src/**/*.py", "**/*.py"]
+test_globs: ["tests/**/test_*.py", "**/test_*.py"]
+# pytest names are FUNCTION names, not quoted strings: def test_thing():
+name_style: identifier
+traps: []

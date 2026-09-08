@@ -1,0 +1,12 @@
+id: typescript
+name: JavaScript / TypeScript
+detect: ["package.json"]
+gates:
+  - "npm run lint"
+  - "npx tsc --noEmit"
+  - "npm test"
+source_globs: ["src/**/*.ts", "src/**/*.tsx", "packages/**/src/**/*.ts"]
+test_globs: ["**/*.test.ts", "**/*.test.tsx", "**/*.spec.ts"]
+# vitest/jest: it('name'), test('name'), describe('name')
+name_style: quoted
+traps: []

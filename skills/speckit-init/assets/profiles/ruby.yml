@@ -1,0 +1,12 @@
+id: ruby
+name: Ruby
+detect: ["Gemfile", "*.gemspec"]
+gates:
+  - "bundle exec rubocop"
+  - "bundle exec rspec"
+  - "bundle exec rspec --format json | ruby -rjson -e 'exit JSON.parse(STDIN.read)[\"summary\"][\"failure_count\"].zero? ? 0 : 1'"
+source_globs: ["lib/**/*.rb", "app/**/*.rb"]
+test_globs: ["spec/**/*_spec.rb", "test/**/*_test.rb"]
+# RSpec: it 'name' / describe 'name'. Minitest also uses `test "name"`.
+name_style: quoted
+traps: []

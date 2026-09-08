@@ -1,0 +1,15 @@
+id: terraform
+name: Terraform
+detect: ["*.tf", "main.tf"]
+gates:
+  - "terraform fmt -check -recursive"
+  - "terraform validate"
+  - "tflint"
+  - "terraform plan -detailed-exitcode"
+source_globs: ["**/*.tf"]
+test_globs: ["**/*.tftest.hcl", "test/**/*_test.go"]
+# Native tests use run "name" (quoted); terratest uses func TestName (identifier).
+name_style: either
+traps:
+  - "A plan that shows a replace on a stateful resource is a data-loss change. Read every ~ and -/+ before applying."
+  - "Never let a rename become a destroy-and-create without checking `terraform state mv` first."

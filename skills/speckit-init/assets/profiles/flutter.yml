@@ -1,0 +1,17 @@
+id: flutter
+name: Flutter / Dart
+detect: ["pubspec.yaml"]
+gates:
+  - "dart format --output=none --set-exit-if-changed lib test"
+  - "flutter analyze --fatal-infos --fatal-warnings"
+  - "flutter test --exclude-tags golden"
+  - "flutter test --coverage && dart run tool/check_coverage.dart --min 85"
+source_globs: ["lib/**/*.dart"]
+test_globs: ["test/**/*_test.dart"]
+# Dart test names are quoted literals: test('...'), testWidgets('...'), group('...')
+name_style: quoted
+traps:
+  - "A provider must not write to a provider it watches — it re-enters its own build and hangs the suite."
+  - "`Timestamp.toDate()` returns local time. Normalise to UTC at every boundary."
+  - "Use `is` checks, not casts, on remote data. One bad document must not break a list."
+  - "A perpetual CircularProgressIndicator makes `pumpAndSettle` time out."
