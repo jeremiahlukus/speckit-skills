@@ -37,9 +37,22 @@ globally in `~/.claude/skills/` and work in any repo that has a `.specify/`.
 
 ## Outline
 
-1. **Refuse to clobber.** If `.specify/` already exists, stop and say so. Offer to
-   show what differs from the current assets rather than overwriting — someone's
-   constitution is not yours to replace.
+1. **Refuse to clobber, but do check for drift.** If `.specify/` already exists,
+   do not overwrite it — someone's constitution is not yours to replace. Instead:
+
+   ```sh
+   python3 .specify/scripts/check_verification.py --version
+   python3 ~/.claude/skills/speckit-init/assets/scripts/check_verification.py --version
+   ```
+
+   If the repo's copy is behind, offer to refresh **just** the checker and the
+   templates, leaving `memory/constitution.md` and `verification.json` budgets
+   alone. Then re-run the checker: a newer version may legitimately find more, and
+   the budgets need re-pinning with `--write-budgets` after you have read the new
+   rows rather than before.
+
+   This is the drift-prevention mechanism. CI needs the script inside the repo, so
+   a vendored copy is unavoidable — what is avoidable is not knowing it is stale.
 
 2. **Detect the stack**, unless the user named one. Check the repo root for each
    profile's `detect` globs, in this order, and take the first hit:

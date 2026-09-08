@@ -44,6 +44,12 @@ import re
 import sys
 from pathlib import Path
 
+# Bump on any behaviour change. Vendored copies record this in
+# verification.json, so `/speckit-init` in a repo that already has a `.specify/`
+# can tell whether its copy is behind the skill's — which is the only honest
+# answer to "the skill is the source of truth" when CI needs the file in-repo.
+CHECKER_VERSION = "1.2.0"
+
 DEFAULTS = {
     "code_root": ".",
     "requirement_pattern": r"\d{4}-R\d+",
@@ -203,7 +209,12 @@ def main() -> int:
     ap.add_argument("--code-root", help="where the tests live (default: the repo root, or verification.json)")
     ap.add_argument("--repo-root", default=".", help="the repo holding specs/ (default: .)")
     ap.add_argument("--write-budgets", action="store_true", help="pin the current counts into verification.json")
+    ap.add_argument("--version", action="store_true", help="print the checker version and exit")
     args = ap.parse_args()
+
+    if args.version:
+        print(CHECKER_VERSION)
+        return 0
 
     repo_root = Path(args.repo_root).resolve()
     cfg = load_config(repo_root, {"code_root": args.code_root})
@@ -233,10 +244,11 @@ def main() -> int:
         if orphaned:
             problems.append(f"{rel}: Verification row for {', '.join(orphaned)}, which is not a requirement")
 
-        # A bare `—` needs no reason where nothing is built yet: the reason is
-        # the same for every row and repeating it is noise. Once a spec names at
-        # least one real test, a remaining gap is a decision and should say so.
-        partially_built = any(not r.unproven for r in spec["rows"])
+        # A bare `—` needs no reason while a spec is still Draft: the reason is
+        # the same for every row and repeating it twenty times is noise. Once a
+        # spec is Accepted the feature has shipped, and an unexplained gap is
+        # indistinguishable from an oversight.
+        accepted = spec["status"].startswith("Accepted")
         for row in spec["rows"]:
             # Paths are checked on every row, including `—` ones. A dash whose
             # reason cites a file that has moved is still misleading, and that
@@ -247,28 +259,35 @@ def main() -> int:
 
             if row.unproven:
                 unproven.append(f"{rel} {row.rid}")
-                if partially_built and not row.text.replace("—", "", 1).strip():
+                if accepted and not row.text.replace("—", "", 1).strip():
                     problems.append(
-                        f"{rel} {row.rid}: unproven with no reason, in a spec that names tests "
-                        f"elsewhere. Write '— *(why, and what would prove it)*', or name the test."
+                        f"{rel} {row.rid}: Accepted but unproven, with no reason. Write "
+                        f"'— *(why, and what would prove it)*', name the test, or put the "
+                        f"spec back to Draft."
                     )
-                continue
 
             targets = [t for t in dict.fromkeys([row.target, *row.paths]) if t and (code_root / t).exists()]
-            if not targets or not row.name:
-                uncheckable.append(f"{rel} {row.rid}: {row.text[:90]}")
-                continue
 
-            needle = row.name[:-1] if row.name.endswith("…") else row.name
-            trunc = row.name.endswith("…")
-            found = any(
-                (needle in (code_root / t).read_text(errors="ignore"))
-                if trunc
-                else name_present((code_root / t).read_text(errors="ignore"), needle, style, t, strict_exts)
-                for t in targets
-            )
-            if not found:
-                stale.append(f"{rel} {row.rid}: `{row.name}` not found in {' or '.join(targets)}")
+            # The name check runs on **every** row that names something, dashes
+            # included. A row reading `— · `foo_test.dart` › `thing`` is saying
+            # "not proven, and here is the test that would" — but if that test
+            # does not exist under that name, the citation is still wrong, and a
+            # reader skimming the column sees a test name either way.
+            if row.name and targets:
+                needle = row.name[:-1] if row.name.endswith("…") else row.name
+                trunc = row.name.endswith("…")
+                found = any(
+                    (needle in (code_root / t).read_text(errors="ignore"))
+                    if trunc
+                    else name_present((code_root / t).read_text(errors="ignore"), needle, style, t, strict_exts)
+                    for t in targets
+                )
+                if not found:
+                    stale.append(f"{rel} {row.rid}: `{row.name}` not found in {' or '.join(targets)}")
+            elif not row.unproven:
+                # Only a row that claims proof can fail to be verifiable. A dash
+                # is an admission, not an unverifiable claim.
+                uncheckable.append(f"{rel} {row.rid}: {row.text[:90]}")
 
     counts = {
         "unresolved_paths": len(unresolved),
@@ -283,6 +302,7 @@ def main() -> int:
         on_disk.setdefault("code_root", cfg["code_root"])
         on_disk.setdefault("requirement_pattern", cfg["requirement_pattern"])
         on_disk.setdefault("name_style", style)
+        on_disk["checker_version"] = CHECKER_VERSION
         on_disk["budgets"] = counts
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps(on_disk, indent=2) + "\n")
@@ -291,6 +311,11 @@ def main() -> int:
             print(f"  {k}: {v}")
         return 0
 
+    vendored = cfg.get("checker_version")
+    if vendored and vendored != CHECKER_VERSION:
+        print(f"NOTE: verification.json records checker {vendored}, this script is "
+              f"{CHECKER_VERSION}. Re-run /speckit-init to refresh the vendored copy.")
+    print(f"Checker:      {CHECKER_VERSION}")
     print(f"Specs:        {len(specs)}")
     print(f"Code root:    {code_root}")
     print(f"Name style:   {style} (strict for {' '.join(strict_exts)})")
@@ -308,32 +333,33 @@ def main() -> int:
         if key is None:
             if items:
                 failed = True
-                print(f"\n{label}: {len(items)}", file=sys.stderr)
+                print(f"\n{label}: {len(items)}")
                 for line in items:
-                    print(f"  {line}", file=sys.stderr)
+                    print(f"  {line}")
             continue
         budget = budgets.get(key, 0)
         if len(items) <= budget:
-            if items:
-                print(f"{label}: {len(items)} (within budget {budget})")
+            slack = budget - len(items)
+            note = f"  <-- {slack} of slack; re-pin with --write-budgets" if slack else ""
+            print(f"{label}: {len(items)} (budget {budget}){note}")
             continue
         failed = True
-        print(f"\n{label}: {len(items)}, budget {budget}", file=sys.stderr)
+        print(f"\n{label}: {len(items)}, OVER budget {budget} by {len(items) - budget}")
         for line in items:
-            print(f"  {line}", file=sys.stderr)
+            print(f"  {line}")
 
     if problems:
         failed = True
-        print(f"\nStructural problems: {len(problems)}", file=sys.stderr)
+        print(f"\nStructural problems: {len(problems)}")
         for line in problems:
-            print(f"  {line}", file=sys.stderr)
+            print(f"  {line}")
 
     if failed:
-        print("\nFAILED", file=sys.stderr)
-        print("\nIf a count is legitimately higher now, --write-budgets pins it — "
-              "but read the rows first.", file=sys.stderr)
+        print("\nFAILED — verification tables do not hold.")
+        print("If a count is legitimately higher now, --write-budgets pins it, "
+              "but read the rows above first.")
         return 1
-    print("\nOK")
+    print("\nOK — every requirement resolves.")
     return 0
 
 
