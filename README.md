@@ -13,11 +13,11 @@ does not hold.
 
 ```sh
 /plugin marketplace add jeremiahlukus/speckit-skills
-/plugin install speckit-init@speckit-skills
+/plugin install speckit@speckit-skills
 ```
 
-Or take the whole set: `speckit-init`, `speckit-specify`, `speckit-plan`,
-`speckit-tasks`, `speckit-implement`, `speckit-constitution`.
+One plugin, six skills. They are a single workflow — `/speckit-plan` is not much
+use without `/speckit-specify` — so they install together rather than à la carte.
 
 Then, in any repo:
 

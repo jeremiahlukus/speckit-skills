@@ -5,55 +5,19 @@
   },
   "metadata": {
     "description": "Spec-driven development for Claude Code \u2014 the lean spec-kit loop, seven stack profiles, and a checker that resolves every requirement to the test that proves it",
-    "version": "1.3.0",
-    "repository": "https://github.com/jeremiahlukus/speckit-skills"
+    "version": "1.4.0"
   },
   "plugins": [
     {
-      "name": "speckit-init",
+      "name": "speckit",
       "source": "./",
-      "description": "Scaffold spec-driven development into the current repo \u2014 creates .specify/ with a stack-appropriate constitution, templates, the verification checker, and the git branch/numbering extension",
+      "description": "Spec-driven development: specify -> plan -> tasks -> implement, seven stack profiles, and a checker that resolves every requirement to the test that proves it",
       "skills": [
-        "./skills/speckit-init"
-      ]
-    },
-    {
-      "name": "speckit-specify",
-      "source": "./",
-      "description": "Create a specification and store it in spec.md",
-      "skills": [
-        "./skills/speckit-specify"
-      ]
-    },
-    {
-      "name": "speckit-plan",
-      "source": "./",
-      "description": "Create an implementation plan and store it in plan.md, checked against the project constitution",
-      "skills": [
-        "./skills/speckit-plan"
-      ]
-    },
-    {
-      "name": "speckit-tasks",
-      "source": "./",
-      "description": "Create dependency-ordered implementation tasks and store them in tasks.md",
-      "skills": [
-        "./skills/speckit-tasks"
-      ]
-    },
-    {
-      "name": "speckit-implement",
-      "source": "./",
-      "description": "Execute the implementation plan by working through tasks.md, keeping the spec's Verification table true, and running the project's gates",
-      "skills": [
-        "./skills/speckit-implement"
-      ]
-    },
-    {
-      "name": "speckit-constitution",
-      "source": "./",
-      "description": "Create or amend the project constitution in .specify/memory/constitution.md, with a semantic version bump, a Sync Impact Report, and a propagation check",
-      "skills": [
+        "./skills/speckit-init",
+        "./skills/speckit-specify",
+        "./skills/speckit-plan",
+        "./skills/speckit-tasks",
+        "./skills/speckit-implement",
         "./skills/speckit-constitution"
       ]
     }
