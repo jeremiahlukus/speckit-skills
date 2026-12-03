@@ -21,13 +21,31 @@ mind without changing the spec.
 picked by hand. `/speckit-constitution` amends the rules in
 [`.specify/memory/constitution.md`](../.specify/memory/constitution.md).
 
+### Most changes are amendments
+
+That table is the path for a **new** spec. A change to an area a spec already
+owns goes *into that spec* — `/speckit-specify` decides which before it allocates
+anything, and for an amendment it allocates nothing:
+
+| Size | Path |
+|---|---|
+| A requirement or two, no design decision | `/speckit-specify` → `/speckit-implement`. The new `—` rows are the task list. |
+| A design decision is being made | `/speckit-specify` → `/speckit-plan` (appends a dated section to `plan.md`) → `/speckit-tasks` → `/speckit-implement` |
+| No spec owns the area | The full loop above, with a new number |
+
+New requirements take the next free ID in the spec they join. IDs are never
+renumbered or reused.
+
 You do not have to use the commands — a spec written by hand in the same format is
 a spec. They exist so the parts people forget (the numbering, the Verification
 table, running every gate) are not the parts you have to remember.
 
 ## The Verification table is checked, not trusted
 
-Every requirement names the test that proves it, or an honest `—` with a reason.
+Every requirement names the test that proves it, or an honest `—`. In a `Draft`
+spec a bare `—` is work in progress: the checker lists it and does not fail, so a
+spec can be reviewed before its tests exist. Once a spec is `Accepted`, a `—`
+needs a reason and counts against the budget.
 A table like that rots in the one way you cannot see by reading it: **rename a
 test and the row still looks like proof.** So:
 
@@ -50,7 +68,7 @@ Each spec is a directory, `specs/NNNN-slug/`:
 |---|---|
 | `spec.md` | **What and why** — context, requirements, non-goals, Verification, open questions |
 | `plan.md` | **How** — the design and the trade-offs taken |
-| `tasks.md` | Ordered work items, ticked off as they land |
+| `tasks.md` | Ordered work items, ticked off as they land. Working state — git-ignored, gone once the change merges. |
 
 Requirement IDs are `<SPEC>-R<n>` — `0002-R5` is the fifth requirement of spec
 0002. They are permanent: never renumbered, retired by marking superseded. Grep is

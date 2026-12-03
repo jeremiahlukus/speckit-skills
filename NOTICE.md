@@ -33,10 +33,9 @@ Derived from spec-kit, with local changes:
 
 | Path | Local change |
 |---|---|
-| `assets/extensions/git/scripts/**` | Numbering switched from tracker IDs to a four-digit sequence, in both the bash and PowerShell paths |
-| `assets/extensions/git/{extension,git-config}.yml` | `branch_numbering: sequential`; every `auto_commit` key left `false` |
-| `assets/scripts/bash/*.sh` | Prefix-matching comments updated for sequential numbering |
-| `assets/templates/{plan,tasks,checklist}-template.md` | Unmodified |
+| `assets/extensions/git/scripts/**` | Numbering switched from tracker IDs to a four-digit sequence |
+| `assets/extensions/git/git-config.yml` | `branch_numbering: sequential`; every `auto_commit` key left `false` |
+| `assets/templates/{plan,tasks}-template.md` | Rewritten to the house format: requirement IDs beside each decision and task, a per-principle constitution check, and a close-out section. The stock versions assumed user stories and optional tests. |
 | `assets/templates/spec-template.md` | Rewritten: numbered requirement IDs and a Verification table, which stock spec-kit does not have |
 
 ## Which files are not

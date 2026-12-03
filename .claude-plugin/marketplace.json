@@ -5,7 +5,7 @@
   },
   "metadata": {
     "description": "Spec-driven development for Claude Code \u2014 the lean spec-kit loop, seven stack profiles, and a checker that resolves every requirement to the test that proves it",
-    "version": "1.4.0"
+    "version": "1.5.0"
   },
   "plugins": [
     {

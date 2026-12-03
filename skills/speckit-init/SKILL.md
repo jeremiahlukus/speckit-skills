@@ -24,12 +24,13 @@ If the user named a stack, use it. Otherwise detect one.
 ```
 .specify/
   memory/constitution.md      the rules — generated from the stack profile
-  templates/                  spec / plan / tasks / checklist
+  templates/                  spec / plan / tasks
   scripts/check_verification.py   resolves Verification tables against the code
   extensions/git/             branch creation + NNNN allocation (auto-commit OFF)
   verification.json           checker config: id pattern, name style, budgets
 specs/
   README.md                   the index and the loop
+.gitignore                    + .specify/feature.json and specs/*/tasks.md
 ```
 
 It does **not** create skills — `/speckit-specify` and friends are installed
@@ -73,8 +74,20 @@ globally in `~/.claude/skills/` and work in any repo that has a `.specify/`.
    "both", `general` plus hand-written gates beats a wrong profile.
 
 3. **Copy the assets** from this skill's `assets/` directory into `.specify/`:
-   `templates/`, `scripts/check_verification.py`, `extensions/git/`, and
-   `scripts/bash/`. Keep the shell scripts executable.
+   `templates/`, `scripts/check_verification.py` and `extensions/git/`. Keep
+   the shell scripts executable.
+
+   Then add two lines to `.gitignore`, unless they are already there:
+
+   ```
+   .specify/feature.json
+   specs/*/tasks.md
+   ```
+
+   Both are per-checkout working state. `feature.json` records which spec the
+   loop is pointed at; `tasks.md` is accurate while a change is in flight and
+   fiction once it has merged. If the project already commits `tasks.md`, leave
+   that line out and say so — do not untrack someone's files.
 
 4. **Generate the constitution** from `templates/constitution-template.md`,
    substituting from the chosen profile in `assets/profiles/<id>.yml`:
@@ -93,6 +106,12 @@ globally in `~/.claude/skills/` and work in any repo that has a `.specify/`.
    with a `TODO`, because the first PR that runs it will conclude the gates are
    broken rather than the file is wrong. If a command fails, say so and either fix
    it for this repo or mark it clearly as unverified.
+
+   **If the project has several gates, offer one command that runs them all** —
+   a script, a Makefile target, whatever the stack already uses — and name it in
+   Principle III. A gate list that exists only as prose is retyped from memory,
+   and the copy in someone's head is the one that drifts from CI. Offer it; do
+   not invent a runner the project did not ask for.
 
 5. **Write `.specify/verification.json`** from the profile:
 

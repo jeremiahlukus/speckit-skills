@@ -38,6 +38,21 @@ Then, in any repo:
 `/speckit-constitution` amends the rules, with a version bump and a propagation
 check across the templates and any agent-context file.
 
+**Most changes are amendments, and the loop is shorter for them.**
+`/speckit-specify` decides *amend or new* before it allocates anything. A change
+to an area a spec already owns appends requirements to that spec — next free ID,
+no new number, no new directory:
+
+| Size | Path |
+|---|---|
+| A requirement or two, no design decision | `/speckit-specify` → `/speckit-implement`. The new `—` rows are the task list. |
+| A design decision is being made | add `/speckit-plan`, which appends a dated section to the existing `plan.md`, and `/speckit-tasks` |
+| No spec owns the area | the full loop, with a new number |
+
+`/speckit-implement` closes the spec out: it flips `Draft` to `Accepted` once
+every requirement is proven, and updates the index. `tasks.md` is working state
+and is git-ignored.
+
 None of it is mandatory. A spec written by hand in the same format is a spec. The
 commands exist so the parts people forget — the numbering, the Verification table,
 running every gate — are not the parts you have to remember.
@@ -75,6 +90,10 @@ Python, no dependencies. It fails when:
 - a named test is not in the file the row points at
 - an `Accepted` spec leaves a requirement at `—` with no reason
 - a budget grows
+
+A `—` in a **`Draft`** spec is listed but not counted. That is what lets a spec be
+pushed for review before its tests exist; the budget starts counting when the
+spec is marked `Accepted`.
 
 **Strictness depends on the target file, not the project.** A row may point at a
 test file, a CI workflow, or a rules file, and only the first has a syntax worth

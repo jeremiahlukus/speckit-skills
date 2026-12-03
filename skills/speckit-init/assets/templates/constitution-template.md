@@ -74,8 +74,15 @@ coverage exclusion is justified in place, next to the code it applies to.
 | `/speckit-implement` | the code, ticking tasks off as it goes |
 | `/speckit-constitution` | amendments to this file |
 
-`/speckit-specify` creates the feature branch and allocates the next four-digit
-number, so neither is picked by hand.
+`/speckit-specify` decides first whether a change **amends** the spec that
+already owns the area or needs a **new** one. Only a new spec gets a branch and
+the next four-digit number, and neither is picked by hand. An amendment appends
+requirements to the existing spec under the next free ID.
+
+A small amendment — a requirement or two, no design decision — goes straight from
+`/speckit-specify` to `/speckit-implement`; its `—` rows are the task list.
+`plan.md` is for decisions and `tasks.md` is working state, so neither is owed
+for a change that has none of either.
 
 **Auto-commit is off.** Every entry under `auto_commit` in
 `.specify/extensions/git/git-config.yml` is `false`. Commits and pushes need
