@@ -45,11 +45,13 @@ $ARGUMENTS
    code.
 
 5. **Constitution Check — the gate.** Walk every principle in the constitution and
-   record an explicit pass/fail for each. Not a summary: a line per principle. The
-   ones that most often catch something:
+   record an explicit pass/fail for each. Not a summary: a line per principle. Find
+   a principle by what it says, not by its number — a project that adds or
+   reorders principles numbers them differently from the template. The ones that
+   most often catch something:
 
    - Does every new requirement name a test, or an honest `—`?
-   - Will this hold the gates in Principle III, including any coverage floor?
+   - Will this hold the gates the constitution lists, including any coverage floor?
    - Does testing it need a network, credentials, or a paid API? If so it needs a
      seam and a fake, and that is part of the plan, not an afterthought.
    - Is any of this native or infrastructure config that no test will observe?

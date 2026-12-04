@@ -42,10 +42,11 @@ $ARGUMENTS
    If implementing revealed the requirement was wrong, change the requirement and
    say so. A spec that no longer matches the code is worse than no spec.
 
-5. **Run the gates for real and paste the actual output.** If the constitution's
-   Principle III names a single command that runs every gate, run that — it is
-   kept in step with CI, and a hand-typed list is not. Otherwise run the
-   Verification checker first, then each gate from Principle III:
+5. **Run the gates for real and paste the actual output.** Find the
+   constitution's gates principle by its content — it is III in the template, and
+   wherever the project put it otherwise. If it names a single command that runs
+   every gate, run that — it is kept in step with CI, and a hand-typed list is
+   not. Otherwise run the Verification checker first, then each gate it lists:
 
    ```sh
    python3 .specify/scripts/check_verification.py

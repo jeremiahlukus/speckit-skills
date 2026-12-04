@@ -53,8 +53,9 @@ $ARGUMENTS
 7. **End with the close**, in this order:
    - `- [ ] Update the Verification table — every requirement names a real test`
    - `- [ ] python3 .specify/scripts/check_verification.py`
-   - the gates from the constitution's Principle III — the single command that
-     runs them all if the constitution names one, otherwise each gate verbatim
+   - the gates from the constitution's gates principle (III in the template;
+     find it by content) — the single command that runs them all if the
+     constitution names one, otherwise each gate verbatim
    - `- [ ] Mark the spec Accepted and update the index in specs/README.md`
    - `- [ ] Record anything left incomplete, plainly`
 

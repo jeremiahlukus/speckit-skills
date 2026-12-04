@@ -51,7 +51,10 @@ that beats starting from nothing.
    - `CLAUDE.md` / `AGENTS.md` — these cite principles **by number**, so confirm
      each citation still points at the right one.
    - `specs/README.md` — it usually describes the loop and the house format.
-   - If Principle III (the gates) changed, does CI actually run the new set?
+   - If the gates principle changed, does CI actually run the new set?
+   - If principles were added, removed or reordered, nothing outside this file
+     may be left citing an old number. The skills find a principle by what it
+     says for exactly this reason.
 
    Record what you checked and what you changed. That becomes the report's
    "requiring sync" line, and "none" is a fine answer if you looked.
