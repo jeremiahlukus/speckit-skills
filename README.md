@@ -88,6 +88,7 @@ Python, no dependencies. It fails when:
 - a requirement has no Verification row, or a row names a requirement that does not exist
 - a path cited in a row does not exist
 - a named test is not in the file the row points at
+- a row cites several tests and *any* of them is missing — every backticked name after a `›` is checked, not only the last
 - an `Accepted` spec leaves a requirement at `—` with no reason
 - a budget grows
 
